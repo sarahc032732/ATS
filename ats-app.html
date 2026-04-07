@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HireFlow ATS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f5f4f0;
+  --surface: #ffffff;
+  --surface2: #f9f8f5;
+  --border: #e4e2db;
+  --border2: #d1cfc6;
+  --text: #1a1916;
+  --text2: #6b6860;
+  --text3: #9c9a92;
+  --accent: #2563eb;
+  --accent-light: #eff4ff;
+  --sidebar-bg: #1a1916;
+  --sidebar-text: #c8c5bc;
+  --sidebar-active: #ffffff;
+  --sidebar-hover: #2a2926;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
+  --shadow-lg: 0 4px 12px rgba(0,0,0,.12);
+  font-family: 'DM Sans', sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);min-height:100vh;display:flex;font-size:14px}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:14px}
+
+/* ── SIDEBAR ── */
+.sidebar{width:220px;min-height:100vh;background:var(--sidebar-bg);display:flex;flex-direction:column;flex-shrink:0;position:sticky;top:0;height:100vh}
+.sidebar-logo{padding:20px 18px 16px;border-bottom:1px solid #2a2926}
+.sidebar-logo-text{font-size:16px;font-weight:600;color:#fff;letter-spacing:-.3px}
+.sidebar-logo-sub{font-size:11px;color:#5a5852;margin-top:2px;font-family:'DM Mono',monospace}
+.sidebar-nav{padding:12px 10px;flex:1}
+.nav-section{font-size:10px;font-weight:600;letter-spacing:.08em;color:#3d3b36;text-transform:uppercase;padding:10px 8px 6px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:6px;color:var(--sidebar-text);cursor:pointer;margin-bottom:2px;transition:all .15s;font-size:13px;font-weight:400;border:none;background:transparent;width:100%;text-align:left}
+.nav-item svg{opacity:.6;flex-shrink:0}
+.nav-item:hover{background:var(--sidebar-hover);color:#e8e5de}
+.nav-item.active{background:#2563eb;color:#fff;font-weight:500}
+.nav-item.active svg{opacity:1}
+.sidebar-footer{padding:14px 10px;border-top:1px solid #2a2926}
+.sidebar-stat{font-size:11px;color:#4a4844;margin-bottom:4px;font-family:'DM Mono',monospace}
+
+/* ── MAIN ── */
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;position:sticky;top:0;z-index:10}
+.topbar-title{font-size:15px;font-weight:600;color:var(--text)}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.content{padding:24px;flex:1}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:var(--radius);font-size:13px;font-weight:500;border:none;transition:all .15s;cursor:pointer}
+.btn-primary{background:#2563eb;color:#fff}
+.btn-primary:hover{background:#1d4ed8}
+.btn-ghost{background:transparent;border:1px solid var(--border2);color:var(--text2)}
+.btn-ghost:hover{background:var(--surface2);color:var(--text)}
+.btn-danger{background:#fee2e2;color:#dc2626;border:1px solid #fecaca}
+.btn-danger:hover{background:#fecaca}
+.btn-sm{padding:5px 10px;font-size:12px}
+.btn-icon{width:32px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;border:1px solid var(--border2);background:transparent;color:var(--text2);cursor:pointer}
+.btn-icon:hover{background:var(--surface2);color:var(--text)}
+
+/* ── STAGE BADGES ── */
+.stage{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap;letter-spacing:.01em}
+.stage-cv{background:#f0f4ff;color:#3b5bdb;border:1px solid #c5d0fa}
+.stage-email{background:#e8f5e9;color:#2e7d32;border:1px solid #a5d6a7}
+.stage-tech{background:#fff3e0;color:#e65100;border:1px solid #ffcc80}
+.stage-psych{background:#fce4ec;color:#c2185b;border:1px solid #f48fb1}
+.stage-recap{background:#f3e5f5;color:#7b1fa2;border:1px solid #ce93d8}
+.stage-decision{background:#e0f2f1;color:#00695c;border:1px solid #80cbc4}
+.stage-interview{background:#e3f2fd;color:#1565c0;border:1px solid #90caf9}
+.stage-offering{background:#fff8e1;color:#f57f17;border:1px solid #ffe082}
+.stage-final{background:#e8f5e9;color:#1b5e20;border:1px solid #a5d6a7}
+.status-hired{background:#d1fae5;color:#065f46;border:1px solid #6ee7b7}
+.status-rejected{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5}
+.status-withdrawn{background:#fef3c7;color:#92400e;border:1px solid #fcd34d}
+.status-progress{background:#e0e7ff;color:#3730a3;border:1px solid #a5b4fc}
+
+/* ── CARDS ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px 20px}
+.card-sm{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
+.metric-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:24px}
+.metric-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px 18px;transition:box-shadow .15s;cursor:pointer}
+.metric-card:hover{box-shadow:var(--shadow-lg)}
+.metric-card.active-filter{border-color:#2563eb;background:var(--accent-light)}
+.metric-val{font-size:28px;font-weight:600;line-height:1;margin-bottom:4px;font-family:'DM Mono',monospace}
+.metric-lbl{font-size:12px;color:var(--text2);font-weight:400}
+.metric-sub{font-size:11px;color:var(--text3);margin-top:2px;font-family:'DM Mono',monospace}
+
+/* ── TOOLBAR ── */
+.toolbar{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.search-wrap{position:relative;flex:1;min-width:200px;max-width:320px}
+.search-wrap input{width:100%;padding:7px 10px 7px 34px;border:1px solid var(--border2);border-radius:var(--radius);background:var(--surface);color:var(--text);outline:none;transition:border-color .15s}
+.search-wrap input:focus{border-color:#2563eb}
+.search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--text3);pointer-events:none}
+.filter-select{padding:7px 10px;border:1px solid var(--border2);border-radius:var(--radius);background:var(--surface);color:var(--text);outline:none;font-size:13px;cursor:pointer;min-width:140px}
+.filter-select:focus{border-color:#2563eb}
+.toolbar-right{display:flex;align-items:center;gap:8px;margin-left:auto}
+
+/* ── TABLE ── */
+.table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden}
+.table-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{background:var(--surface2);padding:10px 14px;text-align:left;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--text2);border-bottom:1px solid var(--border);white-space:nowrap}
+thead th.sortable{cursor:pointer;user-select:none}
+thead th.sortable:hover{color:var(--text)}
+tbody tr{border-bottom:1px solid var(--border);transition:background .1s;cursor:pointer}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:var(--surface2)}
+tbody td{padding:11px 14px;vertical-align:middle}
+.td-name{font-weight:500;color:var(--text)}
+.td-email{color:var(--text2);font-size:12px;font-family:'DM Mono',monospace}
+.td-pos{font-weight:500}
+.td-rec{color:var(--text2)}
+.td-date{color:var(--text3);font-size:12px;font-family:'DM Mono',monospace}
+.row-actions{display:flex;gap:6px;opacity:0;transition:opacity .15s}
+tr:hover .row-actions{opacity:1}
+.empty-state{text-align:center;padding:60px 20px}
+.empty-icon{font-size:40px;margin-bottom:12px;opacity:.3}
+.empty-title{font-size:16px;font-weight:500;color:var(--text2);margin-bottom:6px}
+.empty-desc{font-size:13px;color:var(--text3)}
+.table-footer{padding:12px 18px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--surface2)}
+.table-count{font-size:12px;color:var(--text3);font-family:'DM Mono',monospace}
+
+/* ── MODAL ── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(2px)}
+.overlay.hidden{display:none}
+.modal{background:var(--surface);border-radius:var(--radius-lg);width:100%;max-width:600px;max-height:90vh;overflow-y:auto;box-shadow:var(--shadow-lg)}
+.modal-header{padding:20px 22px 0;display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.modal-title{font-size:16px;font-weight:600}
+.modal-close{width:30px;height:30px;border-radius:6px;border:none;background:var(--surface2);color:var(--text2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;line-height:1;flex-shrink:0}
+.modal-close:hover{background:var(--border);color:var(--text)}
+.modal-body{padding:0 22px 22px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-full{grid-column:1/-1}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-label{font-size:12px;font-weight:600;color:var(--text2);letter-spacing:.04em;text-transform:uppercase}
+.form-input{padding:9px 11px;border:1px solid var(--border2);border-radius:var(--radius);background:var(--surface);color:var(--text);outline:none;transition:border-color .15s;width:100%}
+.form-input:focus{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.08)}
+.form-input::placeholder{color:var(--text3)}
+textarea.form-input{resize:vertical;min-height:80px;line-height:1.5}
+.modal-footer{padding:16px 22px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px;background:var(--surface2);border-radius:0 0 var(--radius-lg) var(--radius-lg);position:sticky;bottom:0}
+
+/* ── VIEW TOGGLE ── */
+.view{display:none}
+.view.active{display:block}
+
+/* ── DASHBOARD EXTRAS ── */
+.funnel-section{margin-top:24px}
+.funnel-title{font-size:13px;font-weight:600;color:var(--text2);margin-bottom:14px;text-transform:uppercase;letter-spacing:.06em;display:flex;align-items:center;gap:8px}
+.funnel-bar-wrap{display:flex;flex-direction:column;gap:8px}
+.funnel-row{display:flex;align-items:center;gap:12px}
+.funnel-label{font-size:12px;color:var(--text2);width:140px;flex-shrink:0;text-align:right}
+.funnel-bar-bg{flex:1;height:22px;background:var(--bg);border-radius:4px;overflow:hidden;border:1px solid var(--border)}
+.funnel-bar{height:100%;background:#2563eb;border-radius:4px;transition:width .4s ease;display:flex;align-items:center;padding-left:8px;min-width:30px}
+.funnel-bar-val{font-size:11px;font-weight:600;color:#fff;font-family:'DM Mono',monospace}
+.funnel-pct{font-size:11px;color:var(--text3);width:40px;text-align:right;font-family:'DM Mono',monospace}
+
+/* ── ALERTS ── */
+.toast{position:fixed;bottom:24px;right:24px;background:#1a1916;color:#fff;padding:12px 18px;border-radius:var(--radius);font-size:13px;font-weight:500;z-index:999;transform:translateY(100px);opacity:0;transition:all .25s;max-width:320px}
+.toast.show{transform:translateY(0);opacity:1}
+
+/* ── CONFIRM DIALOG ── */
+.confirm-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:200;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(2px)}
+.confirm-overlay.hidden{display:none}
+.confirm-box{background:var(--surface);border-radius:var(--radius-lg);padding:24px;max-width:380px;width:100%;margin:20px;box-shadow:var(--shadow-lg)}
+.confirm-title{font-size:15px;font-weight:600;margin-bottom:8px}
+.confirm-desc{font-size:13px;color:var(--text2);margin-bottom:20px;line-height:1.6}
+.confirm-actions{display:flex;gap:10px;justify-content:flex-end}
+
+/* ── SCROLL ── */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--text3)}
+
+/* ── DETAIL PANEL ── */
+.detail-panel{position:fixed;right:0;top:0;height:100vh;width:420px;background:var(--surface);border-left:1px solid var(--border);z-index:50;transform:translateX(100%);transition:transform .25s ease;overflow-y:auto;box-shadow:-4px 0 20px rgba(0,0,0,.1)}
+.detail-panel.open{transform:translateX(0)}
+.detail-header{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--surface);z-index:1}
+.detail-content{padding:20px}
+.detail-section{margin-bottom:20px}
+.detail-section-title{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+.detail-field{display:flex;justify-content:space-between;align-items:flex-start;padding:5px 0;gap:12px}
+.detail-field-label{font-size:12px;color:var(--text2);min-width:120px}
+.detail-field-val{font-size:13px;color:var(--text);font-weight:500;text-align:right}
+.stage-timeline{display:flex;flex-direction:column;gap:4px}
+.timeline-item{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:6px;font-size:12px}
+.timeline-item.done{background:#f0fdf4;color:#166534}
+.timeline-item.current{background:var(--accent-light);color:#1d4ed8;font-weight:600}
+.timeline-item.pending{color:var(--text3)}
+.timeline-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.timeline-item.done .timeline-dot{background:#22c55e}
+.timeline-item.current .timeline-dot{background:#2563eb}
+.timeline-item.pending .timeline-dot{background:var(--border2)}
+
+/* ── RESPONSIVE ── */
+@media(max-width:768px){
+  .sidebar{width:60px}
+  .sidebar-logo-text,.sidebar-logo-sub,.nav-section,.nav-item span,.sidebar-stat{display:none}
+  .nav-item{justify-content:center;padding:10px}
+  .nav-item svg{opacity:.8}
+  .content{padding:16px}
+  .metric-grid{grid-template-columns:repeat(2,1fr)}
+  .form-grid{grid-template-columns:1fr}
+  .detail-panel{width:100%}
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="sidebar-logo-text">HireFlow</div>
+    <div class="sidebar-logo-sub">ATS v1.0</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section">Main</div>
+    <button class="nav-item active" onclick="switchView('dashboard')" id="nav-dashboard">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      <span>Dashboard</span>
+    </button>
+    <button class="nav-item" onclick="switchView('candidates')" id="nav-candidates">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span>Candidates</span>
+    </button>
+    <button class="nav-item" onclick="switchView('pipeline')" id="nav-pipeline">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M22 12H2"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><line x1="6" y1="16" x2="6.01" y2="16"/><line x1="10" y1="16" x2="10.01" y2="16"/></svg>
+      <span>Pipeline</span>
+    </button>
+    <div class="nav-section" style="margin-top:8px">Settings</div>
+    <button class="nav-item" onclick="openPositionsModal()">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41"/><path d="M4.93 4.93l1.41 1.41"/><path d="M4.93 19.07l1.41-1.41"/><path d="M19.07 19.07l-1.41-1.41"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="M2 12h2"/><path d="M20 12h2"/></svg>
+      <span>Positions</span>
+    </button>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="sidebar-stat" id="sb-total">— candidates</div>
+    <div class="sidebar-stat" id="sb-hired">— hired</div>
+  </div>
+</aside>
+
+<!-- MAIN AREA -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-title" id="topbar-title">Dashboard</div>
+    <div class="topbar-right">
+      <button class="btn btn-ghost btn-sm" onclick="exportCSV()">
+        <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Export CSV
+      </button>
+      <button class="btn btn-primary btn-sm" onclick="openModal()">
+        <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add Candidate
+      </button>
+    </div>
+  </header>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- ── DASHBOARD VIEW ── -->
+    <div id="view-dashboard" class="view active">
+      <div class="metric-grid" id="stage-metrics"></div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px" id="summary-cards">
+        <div class="card-sm">
+          <div style="font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:12px">Final Status Breakdown</div>
+          <div id="status-breakdown"></div>
+        </div>
+        <div class="card-sm">
+          <div style="font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:12px">Top Positions</div>
+          <div id="positions-breakdown"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="funnel-title">
+          <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+          Hiring Funnel
+        </div>
+        <div class="funnel-bar-wrap" id="funnel-viz"></div>
+      </div>
+    </div>
+
+    <!-- ── CANDIDATES VIEW ── -->
+    <div id="view-candidates" class="view">
+      <div class="toolbar">
+        <div class="search-wrap">
+          <svg class="search-icon" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" placeholder="Search name, email, position…" id="search-input" oninput="renderTable()">
+        </div>
+        <select class="filter-select" id="filter-stage" onchange="renderTable()">
+          <option value="">All stages</option>
+        </select>
+        <select class="filter-select" id="filter-position" onchange="renderTable()">
+          <option value="">All positions</option>
+        </select>
+        <select class="filter-select" id="filter-recruiter" onchange="renderTable()">
+          <option value="">All recruiters</option>
+        </select>
+        <div class="toolbar-right">
+          <button class="btn btn-ghost btn-sm" onclick="clearFilters()">Clear filters</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th class="sortable" onclick="sortBy('name')">Candidate ↕</th>
+                <th class="sortable" onclick="sortBy('position')">Position ↕</th>
+                <th>Stage</th>
+                <th>Final Status</th>
+                <th class="sortable" onclick="sortBy('recruiter')">Recruiter ↕</th>
+                <th>Source</th>
+                <th class="sortable" onclick="sortBy('appliedDate')">Applied ↕</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="candidates-tbody"></tbody>
+          </table>
+        </div>
+        <div class="table-footer">
+          <span class="table-count" id="table-count"></span>
+          <button class="btn btn-ghost btn-sm" onclick="openModal()">+ Add candidate</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PIPELINE VIEW ── -->
+    <div id="view-pipeline" class="view">
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px" id="kanban-board"></div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- ── ADD/EDIT MODAL ── -->
+<div class="overlay hidden" id="modal-overlay" onclick="handleOverlayClick(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">Add Candidate</div>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Full Name *</label>
+          <input class="form-input" id="f-name" placeholder="Budi Santoso" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email *</label>
+          <input class="form-input" id="f-email" type="email" placeholder="budi@email.com" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone</label>
+          <input class="form-input" id="f-phone" placeholder="+62 812 xxxx xxxx">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Position Applied *</label>
+          <input class="form-input" id="f-position" list="positions-list" placeholder="Backend Engineer" required>
+          <datalist id="positions-list"></datalist>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Recruiter (PIC) *</label>
+          <input class="form-input" id="f-recruiter" list="recruiters-list" placeholder="Your name" required>
+          <datalist id="recruiters-list">
+            <option value="Recruiter 1">
+            <option value="Recruiter 2">
+            <option value="Recruiter 3">
+            <option value="Recruiter 4">
+            <option value="Recruiter 5">
+          </datalist>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Source</label>
+          <select class="form-input" id="f-source">
+            <option value="Dealls">Dealls</option>
+            <option value="Glints">Glints</option>
+            <option value="LinkedIn">LinkedIn</option>
+            <option value="Referral">Referral</option>
+            <option value="Website">Website</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Current Stage</label>
+          <select class="form-input" id="f-stage">
+            <option value="CV Screening">1 · CV Screening</option>
+            <option value="Email Sent">2 · Email Sent</option>
+            <option value="Technical Test">3 · Technical Test</option>
+            <option value="Psychotest">4 · Psychotest</option>
+            <option value="HM Recap">5 · HM Recap</option>
+            <option value="User Decision">6 · User Decision</option>
+            <option value="Interview">7 · Interview</option>
+            <option value="Offering">8 · Offering</option>
+            <option value="Final Status">9 · Final Status</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Final Status</label>
+          <select class="form-input" id="f-finalStatus">
+            <option value="In Progress">In Progress</option>
+            <option value="Hired">Hired</option>
+            <option value="Rejected">Rejected</option>
+            <option value="Withdrawn">Withdrawn</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Applied Date</label>
+          <input class="form-input" id="f-appliedDate" type="date">
+        </div>
+        <div class="form-group">
+          <label class="form-label">CV Score (0–100)</label>
+          <input class="form-input" id="f-cvScore" type="number" min="0" max="100" placeholder="75">
+        </div>
+        <div class="form-group form-full">
+          <label class="form-label">LinkedIn URL</label>
+          <input class="form-input" id="f-linkedin" placeholder="https://linkedin.com/in/...">
+        </div>
+        <div class="form-group form-full">
+          <label class="form-label">Notes</label>
+          <textarea class="form-input" id="f-notes" placeholder="Interview notes, flags, observations…"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveCandidate()">Save Candidate</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── DETAIL PANEL ── -->
+<div class="detail-panel" id="detail-panel">
+  <div class="detail-header">
+    <div style="font-size:15px;font-weight:600" id="dp-name">—</div>
+    <div style="display:flex;gap:8px">
+      <button class="btn-icon" id="dp-edit-btn" title="Edit">
+        <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      </button>
+      <button class="btn-icon" onclick="closeDetail()" title="Close">
+        <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="detail-content" id="dp-content"></div>
+</div>
+
+<!-- ── POSITIONS MODAL ── -->
+<div class="overlay hidden" id="positions-overlay" onclick="document.getElementById('positions-overlay').classList.add('hidden')">
+  <div class="modal" style="max-width:400px" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title">Manage Positions</div>
+      <button class="modal-close" onclick="document.getElementById('positions-overlay').classList.add('hidden')">×</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;gap:8px;margin-bottom:14px">
+        <input class="form-input" id="new-position-input" placeholder="e.g. Backend Engineer" style="flex:1">
+        <button class="btn btn-primary" onclick="addPosition()">Add</button>
+      </div>
+      <div id="positions-list-display"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── CONFIRM DIALOG ── -->
+<div class="confirm-overlay hidden" id="confirm-overlay">
+  <div class="confirm-box">
+    <div class="confirm-title" id="confirm-title">Delete candidate?</div>
+    <div class="confirm-desc" id="confirm-desc">This action cannot be undone.</div>
+    <div class="confirm-actions">
+      <button class="btn btn-ghost" onclick="document.getElementById('confirm-overlay').classList.add('hidden')">Cancel</button>
+      <button class="btn btn-danger" id="confirm-ok-btn">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── TOAST ── -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── DATA MODEL ──
+const STAGES = ['CV Screening','Email Sent','Technical Test','Psychotest','HM Recap','User Decision','Interview','Offering','Final Status'];
+const STAGE_COLORS = ['stage-cv','stage-email','stage-tech','stage-psych','stage-recap','stage-decision','stage-interview','stage-offering','stage-final'];
+const STATUS_COLORS = {'Hired':'status-hired','Rejected':'status-rejected','Withdrawn':'status-withdrawn','In Progress':'status-progress'};
+
+let candidates = [];
+let positions = [];
+let sortField = 'appliedDate';
+let sortDir = -1;
+let currentEditId = null;
+let currentDetailId = null;
+
+// ── STORAGE ──
+function save() {
+  localStorage.setItem('ats_candidates', JSON.stringify(candidates));
+  localStorage.setItem('ats_positions', JSON.stringify(positions));
+  updateSidebarStats();
+}
+
+function load() {
+  const c = localStorage.getItem('ats_candidates');
+  const p = localStorage.getItem('ats_positions');
+  candidates = c ? JSON.parse(c) : [];
+  positions = p ? JSON.parse(p) : ['Backend Engineer','Frontend Engineer','Product Manager','Data Analyst','UX Designer','Marketing Manager'];
+  if (candidates.length === 0) seedDemoData();
+  updateSidebarStats();
+}
+
+function seedDemoData() {
+  const demo = [
+    {id:uid(),name:'Andi Pratama',email:'andi.pratama@email.com',phone:'+62 812 1111 2222',position:'Backend Engineer',recruiter:'Recruiter 1',source:'Glints',stage:'Technical Test',finalStatus:'In Progress',appliedDate:'2024-11-01',cvScore:82,linkedin:'',notes:'Strong Go experience. Good problem solving.'},
+    {id:uid(),name:'Siti Rahma',email:'siti.rahma@email.com',phone:'+62 813 3333 4444',position:'Frontend Engineer',recruiter:'Recruiter 2',source:'Dealls',stage:'Interview',finalStatus:'In Progress',appliedDate:'2024-10-28',cvScore:90,linkedin:'',notes:'Excellent React portfolio. Recommended.'},
+    {id:uid(),name:'Budi Wijaya',email:'budi.wijaya@email.com',phone:'+62 811 5555 6666',position:'Product Manager',recruiter:'Recruiter 1',source:'LinkedIn',stage:'Final Status',finalStatus:'Hired',appliedDate:'2024-10-15',cvScore:88,linkedin:'',notes:'3 rounds completed. Strong cultural fit.'},
+    {id:uid(),name:'Dewi Kusuma',email:'dewi.kusuma@email.com',phone:'+62 857 7777 8888',position:'Data Analyst',recruiter:'Recruiter 3',source:'Referral',stage:'Offering',finalStatus:'In Progress',appliedDate:'2024-11-03',cvScore:85,linkedin:'',notes:'Negotiating salary.'},
+    {id:uid(),name:'Reza Hermawan',email:'reza.hermawan@email.com',phone:'+62 878 9999 0000',position:'Backend Engineer',recruiter:'Recruiter 2',source:'Dealls',stage:'CV Screening',finalStatus:'In Progress',appliedDate:'2024-11-10',cvScore:65,linkedin:'',notes:'Junior profile, may not meet requirements.'},
+    {id:uid(),name:'Nisa Aulia',email:'nisa.aulia@email.com',phone:'+62 822 1234 5678',position:'UX Designer',recruiter:'Recruiter 4',source:'Glints',stage:'Psychotest',finalStatus:'In Progress',appliedDate:'2024-10-20',cvScore:78,linkedin:'',notes:'Great portfolio. Awaiting psych results.'},
+    {id:uid(),name:'Fajar Nugroho',email:'fajar.nugroho@email.com',phone:'+62 819 8765 4321',position:'Frontend Engineer',recruiter:'Recruiter 3',source:'Website',stage:'Final Status',finalStatus:'Rejected',appliedDate:'2024-10-05',cvScore:55,linkedin:'',notes:'Did not meet technical requirements.'},
+    {id:uid(),name:'Laila Indah',email:'laila.indah@email.com',phone:'+62 856 2222 3333',position:'Marketing Manager',recruiter:'Recruiter 5',source:'LinkedIn',stage:'HM Recap',finalStatus:'In Progress',appliedDate:'2024-11-07',cvScore:80,linkedin:'',notes:'HM review in progress.'},
+  ];
+  candidates = demo;
+  save();
+}
+
+function uid() { return '_' + Math.random().toString(36).slice(2,11); }
+
+// ── VIEWS ──
+function switchView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  document.getElementById('nav-' + name).classList.add('active');
+  document.getElementById('topbar-title').textContent = {dashboard:'Dashboard',candidates:'Candidates',pipeline:'Pipeline'}[name];
+  if (name === 'dashboard') renderDashboard();
+  if (name === 'candidates') { renderFilters(); renderTable(); }
+  if (name === 'pipeline') renderKanban();
+}
+
+// ── DASHBOARD ──
+function renderDashboard() {
+  // Stage metric cards
+  const grid = document.getElementById('stage-metrics');
+  const total = candidates.length;
+  grid.innerHTML = STAGES.map((s,i) => {
+    const count = candidates.filter(c => c.stage === s).length;
+    return `<div class="metric-card" onclick="filterByStage('${s}')">
+      <div class="metric-val">${count}</div>
+      <div class="metric-lbl">${s}</div>
+      <div class="metric-sub">${total ? Math.round(count/total*100) : 0}% of pipeline</div>
+    </div>`;
+  }).join('');
+
+  // Status breakdown
+  const statuses = ['Hired','Rejected','Withdrawn','In Progress'];
+  document.getElementById('status-breakdown').innerHTML = statuses.map(s => {
+    const n = candidates.filter(c => c.finalStatus === s).length;
+    return `<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--border)">
+      <span class="stage ${STATUS_COLORS[s]}">${s}</span>
+      <span style="font-size:14px;font-weight:600;font-family:'DM Mono',monospace">${n}</span>
+    </div>`;
+  }).join('');
+
+  // Top positions
+  const posCount = {};
+  candidates.forEach(c => { posCount[c.position] = (posCount[c.position]||0)+1; });
+  const topPos = Object.entries(posCount).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  document.getElementById('positions-breakdown').innerHTML = topPos.length
+    ? topPos.map(([p,n]) => `<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border)">
+        <span style="font-size:12px;color:var(--text2)">${p}</span>
+        <span style="font-size:13px;font-weight:600;font-family:'DM Mono',monospace">${n}</span>
+      </div>`).join('')
+    : '<span style="font-size:12px;color:var(--text3)">No data yet</span>';
+
+  // Funnel visualization
+  const maxCount = Math.max(1, ...STAGES.map(s => candidates.filter(c => c.stage === s).length));
+  document.getElementById('funnel-viz').innerHTML = STAGES.map(s => {
+    const n = candidates.filter(c => c.stage === s).length;
+    const pct = Math.round(n / maxCount * 100);
+    return `<div class="funnel-row">
+      <span class="funnel-label">${s}</span>
+      <div class="funnel-bar-bg">
+        <div class="funnel-bar" style="width:${Math.max(pct,n>0?8:0)}%">
+          ${n > 0 ? `<span class="funnel-bar-val">${n}</span>` : ''}
+        </div>
+      </div>
+      <span class="funnel-pct">${n > 0 ? Math.round(n/candidates.length*100) + '%' : '—'}</span>
+    </div>`;
+  }).join('');
+}
+
+function filterByStage(stage) {
+  switchView('candidates');
+  document.getElementById('filter-stage').value = stage;
+  renderTable();
+}
+
+// ── FILTERS ──
+function renderFilters() {
+  const stageEl = document.getElementById('filter-stage');
+  const posEl = document.getElementById('filter-position');
+  const recEl = document.getElementById('filter-recruiter');
+  const curStage = stageEl.value, curPos = posEl.value, curRec = recEl.value;
+  stageEl.innerHTML = '<option value="">All stages</option>' + STAGES.map(s=>`<option value="${s}">${s}</option>`).join('');
+  const poss = [...new Set(candidates.map(c=>c.position).filter(Boolean))].sort();
+  posEl.innerHTML = '<option value="">All positions</option>' + poss.map(p=>`<option value="${p}">${p}</option>`).join('');
+  const recs = [...new Set(candidates.map(c=>c.recruiter).filter(Boolean))].sort();
+  recEl.innerHTML = '<option value="">All recruiters</option>' + recs.map(r=>`<option value="${r}">${r}</option>`).join('');
+  stageEl.value = curStage; posEl.value = curPos; recEl.value = curRec;
+  // Also update datalists
+  const dl = document.getElementById('positions-list');
+  if(dl) dl.innerHTML = positions.map(p=>`<option value="${p}">`).join('');
+}
+
+function clearFilters() {
+  document.getElementById('search-input').value = '';
+  document.getElementById('filter-stage').value = '';
+  document.getElementById('filter-position').value = '';
+  document.getElementById('filter-recruiter').value = '';
+  renderTable();
+}
+
+// ── TABLE ──
+function getFiltered() {
+  const q = document.getElementById('search-input').value.toLowerCase();
+  const st = document.getElementById('filter-stage').value;
+  const pos = document.getElementById('filter-position').value;
+  const rec = document.getElementById('filter-recruiter').value;
+  return candidates.filter(c => {
+    if (q && !`${c.name} ${c.email} ${c.position} ${c.recruiter}`.toLowerCase().includes(q)) return false;
+    if (st && c.stage !== st) return false;
+    if (pos && c.position !== pos) return false;
+    if (rec && c.recruiter !== rec) return false;
+    return true;
+  }).sort((a,b) => {
+    let va = a[sortField]||'', vb = b[sortField]||'';
+    return sortDir * (va < vb ? -1 : va > vb ? 1 : 0);
+  });
+}
+
+function sortBy(field) {
+  if (sortField === field) sortDir *= -1;
+  else { sortField = field; sortDir = 1; }
+  renderTable();
+}
+
+function renderTable() {
+  renderFilters();
+  const list = getFiltered();
+  const tbody = document.getElementById('candidates-tbody');
+  document.getElementById('table-count').textContent = `${list.length} of ${candidates.length} candidates`;
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state"><div class="empty-icon">👤</div><div class="empty-title">No candidates found</div><div class="empty-desc">Try adjusting your filters or add a new candidate.</div></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = list.map(c => {
+    const si = STAGES.indexOf(c.stage);
+    const sc = STAGE_COLORS[si] || 'stage-cv';
+    const stc = STATUS_COLORS[c.finalStatus] || 'status-progress';
+    return `<tr onclick="openDetail('${c.id}')">
+      <td><div class="td-name">${esc(c.name)}</div><div class="td-email">${esc(c.email)}</div></td>
+      <td class="td-pos">${esc(c.position)}</td>
+      <td><span class="stage ${sc}">${esc(c.stage)}</span></td>
+      <td><span class="stage ${stc}">${esc(c.finalStatus)}</span></td>
+      <td class="td-rec">${esc(c.recruiter)}</td>
+      <td><span style="font-size:11px;color:var(--text3)">${esc(c.source||'')}</span></td>
+      <td class="td-date">${fmtDate(c.appliedDate)}</td>
+      <td onclick="event.stopPropagation()">
+        <div class="row-actions">
+          <button class="btn-icon" title="Edit" onclick="openModal('${c.id}')">
+            <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </button>
+          <button class="btn-icon" title="Delete" onclick="confirmDelete('${c.id}')">
+            <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+          </button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ── KANBAN ──
+function renderKanban() {
+  const board = document.getElementById('kanban-board');
+  board.innerHTML = STAGES.map((stage, si) => {
+    const cards = candidates.filter(c => c.stage === stage);
+    const sc = STAGE_COLORS[si];
+    return `<div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden">
+      <div style="padding:12px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:12px;font-weight:600;color:var(--text2)">${stage}</span>
+        <span style="font-size:12px;font-weight:600;color:var(--text3);font-family:'DM Mono',monospace">${cards.length}</span>
+      </div>
+      <div style="padding:10px;display:flex;flex-direction:column;gap:8px;min-height:80px;max-height:400px;overflow-y:auto">
+        ${cards.map(c => `
+          <div onclick="openDetail('${c.id}')" style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px;cursor:pointer;transition:box-shadow .15s" onmouseover="this.style.boxShadow='var(--shadow-lg)'" onmouseout="this.style.boxShadow='none'">
+            <div style="font-size:13px;font-weight:500;margin-bottom:3px">${esc(c.name)}</div>
+            <div style="font-size:11px;color:var(--text2)">${esc(c.position)}</div>
+            <div style="font-size:10px;color:var(--text3);margin-top:4px">${esc(c.recruiter)} · ${esc(c.source||'')}</div>
+          </div>
+        `).join('')}
+        ${cards.length === 0 ? '<div style="text-align:center;padding:16px 8px;font-size:12px;color:var(--text3)">No candidates</div>' : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── DETAIL PANEL ──
+function openDetail(id) {
+  const c = candidates.find(x => x.id === id);
+  if (!c) return;
+  currentDetailId = id;
+  document.getElementById('dp-name').textContent = c.name;
+  document.getElementById('dp-edit-btn').onclick = () => { closeDetail(); openModal(id); };
+  const si = STAGES.indexOf(c.stage);
+  const sc = STAGE_COLORS[si] || 'stage-cv';
+  const stc = STATUS_COLORS[c.finalStatus] || 'status-progress';
+  document.getElementById('dp-content').innerHTML = `
+    <div class="detail-section">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">
+        <span class="stage ${sc}">${esc(c.stage)}</span>
+        <span class="stage ${stc}">${esc(c.finalStatus)}</span>
+        ${c.cvScore ? `<span style="font-size:11px;color:var(--text3)">Score: ${c.cvScore}/100</span>` : ''}
+      </div>
+    </div>
+    <div class="detail-section">
+      <div class="detail-section-title">Contact</div>
+      <div class="detail-field"><span class="detail-field-label">Email</span><span class="detail-field-val" style="font-size:12px;font-family:'DM Mono',monospace">${esc(c.email)}</span></div>
+      <div class="detail-field"><span class="detail-field-label">Phone</span><span class="detail-field-val">${esc(c.phone||'—')}</span></div>
+      ${c.linkedin ? `<div class="detail-field"><span class="detail-field-label">LinkedIn</span><a href="${esc(c.linkedin)}" target="_blank" style="font-size:12px;color:#2563eb">View profile</a></div>` : ''}
+    </div>
+    <div class="detail-section">
+      <div class="detail-section-title">Application</div>
+      <div class="detail-field"><span class="detail-field-label">Position</span><span class="detail-field-val">${esc(c.position)}</span></div>
+      <div class="detail-field"><span class="detail-field-label">Recruiter</span><span class="detail-field-val">${esc(c.recruiter)}</span></div>
+      <div class="detail-field"><span class="detail-field-label">Source</span><span class="detail-field-val">${esc(c.source||'—')}</span></div>
+      <div class="detail-field"><span class="detail-field-label">Applied Date</span><span class="detail-field-val">${fmtDate(c.appliedDate)}</span></div>
+    </div>
+    <div class="detail-section">
+      <div class="detail-section-title">Funnel Progress</div>
+      <div class="stage-timeline">
+        ${STAGES.map((s,i) => {
+          const cls = i < si ? 'done' : i === si ? 'current' : 'pending';
+          return `<div class="timeline-item ${cls}"><div class="timeline-dot"></div><span>${i+1}. ${s}</span></div>`;
+        }).join('')}
+      </div>
+    </div>
+    ${c.notes ? `<div class="detail-section"><div class="detail-section-title">Notes</div><div style="font-size:13px;color:var(--text2);line-height:1.7;white-space:pre-wrap">${esc(c.notes)}</div></div>` : ''}
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="btn btn-primary btn-sm" style="flex:1" onclick="openModal('${id}')">Edit Candidate</button>
+      <button class="btn btn-danger btn-sm" onclick="closeDetail();confirmDelete('${id}')">Delete</button>
+    </div>
+  `;
+  document.getElementById('detail-panel').classList.add('open');
+}
+
+function closeDetail() {
+  document.getElementById('detail-panel').classList.remove('open');
+  currentDetailId = null;
+}
+
+// ── MODAL ──
+function openModal(id) {
+  currentEditId = id || null;
+  const modal = document.getElementById('modal-overlay');
+  modal.classList.remove('hidden');
+  document.getElementById('modal-title').textContent = id ? 'Edit Candidate' : 'Add Candidate';
+  const dl = document.getElementById('positions-list');
+  if(dl) dl.innerHTML = positions.map(p=>`<option value="${p}">`).join('');
+  if (id) {
+    const c = candidates.find(x => x.id === id);
+    if (!c) return;
+    document.getElementById('f-name').value = c.name || '';
+    document.getElementById('f-email').value = c.email || '';
+    document.getElementById('f-phone').value = c.phone || '';
+    document.getElementById('f-position').value = c.position || '';
+    document.getElementById('f-recruiter').value = c.recruiter || '';
+    document.getElementById('f-source').value = c.source || 'Dealls';
+    document.getElementById('f-stage').value = c.stage || 'CV Screening';
+    document.getElementById('f-finalStatus').value = c.finalStatus || 'In Progress';
+    document.getElementById('f-appliedDate').value = c.appliedDate || '';
+    document.getElementById('f-cvScore').value = c.cvScore || '';
+    document.getElementById('f-linkedin').value = c.linkedin || '';
+    document.getElementById('f-notes').value = c.notes || '';
+  } else {
+    ['f-name','f-email','f-phone','f-position','f-recruiter','f-linkedin','f-notes','f-cvScore'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('f-source').value = 'Dealls';
+    document.getElementById('f-stage').value = 'CV Screening';
+    document.getElementById('f-finalStatus').value = 'In Progress';
+    document.getElementById('f-appliedDate').value = new Date().toISOString().split('T')[0];
+  }
+  setTimeout(() => document.getElementById('f-name').focus(), 100);
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.add('hidden');
+  currentEditId = null;
+}
+
+function handleOverlayClick(e) {
+  if (e.target === document.getElementById('modal-overlay')) closeModal();
+}
+
+function saveCandidate() {
+  const name = document.getElementById('f-name').value.trim();
+  const email = document.getElementById('f-email').value.trim();
+  const position = document.getElementById('f-position').value.trim();
+  const recruiter = document.getElementById('f-recruiter').value.trim();
+  if (!name || !email || !position || !recruiter) { showToast('⚠ Please fill in all required fields'); return; }
+  const data = {
+    id: currentEditId || uid(),
+    name, email,
+    phone: document.getElementById('f-phone').value.trim(),
+    position,
+    recruiter,
+    source: document.getElementById('f-source').value,
+    stage: document.getElementById('f-stage').value,
+    finalStatus: document.getElementById('f-finalStatus').value,
+    appliedDate: document.getElementById('f-appliedDate').value,
+    cvScore: parseInt(document.getElementById('f-cvScore').value) || null,
+    linkedin: document.getElementById('f-linkedin').value.trim(),
+    notes: document.getElementById('f-notes').value.trim(),
+  };
+  if (!positions.includes(position)) { positions.push(position); }
+  if (currentEditId) {
+    const idx = candidates.findIndex(c => c.id === currentEditId);
+    if (idx !== -1) candidates[idx] = data;
+  } else {
+    candidates.unshift(data);
+  }
+  save();
+  closeModal();
+  const curView = document.querySelector('.view.active').id.replace('view-','');
+  if (curView === 'candidates') renderTable();
+  if (curView === 'dashboard') renderDashboard();
+  if (curView === 'pipeline') renderKanban();
+  if (currentDetailId === currentEditId) openDetail(data.id);
+  showToast(currentEditId ? '✓ Candidate updated' : '✓ Candidate added');
+}
+
+// ── DELETE ──
+function confirmDelete(id) {
+  const c = candidates.find(x => x.id === id);
+  document.getElementById('confirm-title').textContent = 'Delete candidate?';
+  document.getElementById('confirm-desc').textContent = `Remove "${c?.name}" from the system. This cannot be undone.`;
+  document.getElementById('confirm-ok-btn').onclick = () => deleteCandidate(id);
+  document.getElementById('confirm-overlay').classList.remove('hidden');
+}
+
+function deleteCandidate(id) {
+  candidates = candidates.filter(c => c.id !== id);
+  save();
+  document.getElementById('confirm-overlay').classList.add('hidden');
+  const curView = document.querySelector('.view.active').id.replace('view-','');
+  if (curView === 'candidates') renderTable();
+  if (curView === 'dashboard') renderDashboard();
+  if (curView === 'pipeline') renderKanban();
+  if (currentDetailId === id) closeDetail();
+  showToast('Candidate deleted');
+}
+
+// ── POSITIONS MODAL ──
+function openPositionsModal() {
+  renderPositionsList();
+  document.getElementById('positions-overlay').classList.remove('hidden');
+}
+
+function renderPositionsList() {
+  document.getElementById('positions-list-display').innerHTML = positions.map((p,i) =>
+    `<div style="display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border)">
+      <span style="font-size:13px">${esc(p)}</span>
+      <button class="btn btn-ghost btn-sm" onclick="removePosition(${i})" style="color:#dc2626;border-color:#fecaca">Remove</button>
+    </div>`
+  ).join('');
+}
+
+function addPosition() {
+  const v = document.getElementById('new-position-input').value.trim();
+  if (!v) return;
+  if (!positions.includes(v)) { positions.push(v); save(); }
+  document.getElementById('new-position-input').value = '';
+  renderPositionsList();
+  showToast('Position added');
+}
+
+function removePosition(i) {
+  positions.splice(i,1);
+  save();
+  renderPositionsList();
+}
+
+// ── EXPORT ──
+function exportCSV() {
+  const list = getFiltered();
+  const headers = ['Name','Email','Phone','Position','Recruiter','Source','Stage','Final Status','Applied Date','CV Score','Notes'];
+  const rows = list.map(c => [c.name,c.email,c.phone,c.position,c.recruiter,c.source,c.stage,c.finalStatus,c.appliedDate,c.cvScore,c.notes].map(v => `"${String(v||'').replace(/"/g,'""')}"`));
+  const csv = [headers.join(','), ...rows.map(r=>r.join(','))].join('\n');
+  const blob = new Blob([csv], {type:'text/csv'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `candidates-${new Date().toISOString().split('T')[0]}.csv`;
+  a.click();
+  showToast('✓ CSV exported');
+}
+
+// ── UTILS ──
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function fmtDate(d) { if (!d) return '—'; const dt = new Date(d); return dt.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}); }
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function updateSidebarStats() {
+  document.getElementById('sb-total').textContent = candidates.length + ' candidates';
+  document.getElementById('sb-hired').textContent = candidates.filter(c=>c.finalStatus==='Hired').length + ' hired';
+}
+
+// ── KEYBOARD ──
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeModal(); closeDetail(); }
+});
+
+// ── INIT ──
+load();
+renderDashboard();
+renderFilters();
+</script>
+</body>
+</html>
